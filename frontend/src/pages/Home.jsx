@@ -23,7 +23,7 @@ export default function Home({ user }) {
           <h2 className="text-xl font-bold text-slate-900">Get started</h2>
           <p className="mt-1 text-sm text-slate-600">Pick up where you want to make progress.</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Link to="/projects" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-lg font-bold text-teal-800">P</span>
             <h3 className="mt-4 text-lg font-semibold text-slate-900">Browse projects</h3>
@@ -35,6 +35,18 @@ export default function Home({ user }) {
             <h3 className="mt-4 text-lg font-semibold text-slate-900">Update your profile</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">Add your skills, bio, and availability so teams know how you can help.</p>
             <span className="mt-4 inline-block text-sm font-semibold text-teal-800 group-hover:underline">Edit profile →</span>
+          </Link>
+          <Link to="/suggestions" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-lg font-bold text-violet-800">S</span>
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">Find teammates</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Discover people with skills that match your profile or projects.</p>
+            <span className="mt-4 inline-block text-sm font-semibold text-teal-800 group-hover:underline">View suggestions →</span>
+          </Link>
+          <Link to="/tasks" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-blue-800">K</span>
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">Kanban tasks</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Organize project work across To Do, In Progress, and Done.</p>
+            <span className="mt-4 inline-block text-sm font-semibold text-teal-800 group-hover:underline">Open board →</span>
           </Link>
         </div>
       </section>

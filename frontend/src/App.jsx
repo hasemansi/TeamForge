@@ -5,6 +5,10 @@ import AuthPage from './pages/AuthPage.jsx'
 import Home from './pages/Home.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
+import SuggestionsPage from './pages/SuggestionsPage.jsx'
+import TasksPage from './pages/TasksPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import AppLayout from './components/AppLayout.jsx'
 
 export default function App() {
@@ -30,13 +34,16 @@ export default function App() {
     : <Navigate to="/login" />
   return (
     <Routes>
+      <Route path="/" element={user ? workspace(<Home user={user} />) : <LandingPage />} />
       <Route path="/login" element={guest(<AuthPage key="login" onAuth={signIn} />)} />
       <Route path="/register" element={guest(<AuthPage key="register" register onAuth={signIn} />)} />
-      <Route path="/" element={workspace(<Home user={user} />)} />
       <Route path="/profile" element={workspace(
         <ProfilePage onProfileSaved={profile => setUser(current => ({ ...current, name: profile.name }))} />
       )} />
       <Route path="/projects" element={workspace(<ProjectsPage user={user} />)} />
+      <Route path="/suggestions" element={workspace(<SuggestionsPage />)} />
+      <Route path="/tasks" element={workspace(<TasksPage />)} />
+      {user?.role === 'ADMIN' && <Route path="/admin" element={workspace(<AdminPage />)} />}
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   )

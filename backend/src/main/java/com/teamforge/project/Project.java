@@ -31,6 +31,12 @@ public class Project {
         inverseJoinColumns = @JoinColumn(name = "skill_id"))
     private Set<Skill> skills = new LinkedHashSet<>();
 
+    @ManyToMany
+    @JoinTable(name = "project_members",
+        joinColumns = @JoinColumn(name = "project_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private Set<User> members = new LinkedHashSet<>();
+
     protected Project() {}
 
     public Project(String title, String description, User owner, Set<Skill> skills) {
@@ -46,6 +52,7 @@ public class Project {
     public String getDescription() { return description; }
     public String getStatus() { return status; }
     public Set<Skill> getSkills() { return skills; }
+    public Set<User> getMembers() { return members; }
 
     public void update(String title, String description, Set<Skill> skills) {
         this.title = title;

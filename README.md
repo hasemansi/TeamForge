@@ -9,7 +9,12 @@ TeamForge helps people discover projects, share their skills, and find teammates
 - Browse and search projects by title, description, or required skill.
 - Project owners can create, edit, and delete their own projects. Admins can manage any project.
 - Authenticated users can view project details.
+- Members can send, withdraw, and reapply for join requests; owners and admins can accept or reject applicants.
 - Responsive dashboard with navigation to projects and profiles.
+- Skill-based teammate suggestions.
+- Project Kanban boards with To Do, In Progress, and Done tasks.
+- Admin dashboard for managing users and projects.
+- Navbar notification count and read notifications for join-request decisions.
 
 ## Requirements
 
@@ -105,3 +110,23 @@ All endpoints except registration and login require `Authorization: Bearer <toke
 | POST | `/api/projects` | Owner or Admin | `title`, `description`, `requiredSkills` (list of names) |
 | PUT | `/api/projects/{id}` | Project owner or Admin | `title`, `description`, `requiredSkills` (list of names) |
 | DELETE | `/api/projects/{id}` | Project owner or Admin | None |
+| GET | `/api/join-requests/mine` | Signed-in user | None; returns the current user's join requests |
+| POST | `/api/projects/{id}/join-requests` | Signed-in user | Optional `message` |
+| DELETE | `/api/projects/{id}/join-requests/mine` | Signed-in user | Withdraw a pending request |
+| GET | `/api/projects/{id}/join-requests` | Project owner or Admin | None; lists applicants |
+| POST | `/api/projects/{id}/join-requests/{requestId}/accept` | Project owner or Admin | None |
+| POST | `/api/projects/{id}/join-requests/{requestId}/reject` | Project owner or Admin | None |
+| GET | `/api/notifications` | Signed-in user | Returns notification history and unread count |
+| POST | `/api/notifications/read-all` | Signed-in user | Marks all notifications as read |
+| POST | `/api/notifications/{id}/read` | Signed-in user | Marks one notification as read |
+| GET | `/api/suggestions` | Signed-in user | Optional `projectId`; returns users ranked by matching skills |
+| GET | `/api/projects/{id}/tasks` | Project team member, owner or Admin | Lists project tasks |
+| POST | `/api/projects/{id}/tasks` | Project team member, owner or Admin | `title`, `description`, `status`, optional `assigneeId` |
+| PUT | `/api/projects/{id}/tasks/{taskId}` | Project team member, owner or Admin | Updates title, description, status and assignee |
+| DELETE | `/api/projects/{id}/tasks/{taskId}` | Project team member, owner or Admin | Deletes a task |
+| GET | `/api/admin/dashboard` | Admin | Returns user/project totals |
+| GET | `/api/admin/users` | Admin | Lists all users |
+| PUT | `/api/admin/users/{id}/enabled` | Admin | `enabled` boolean |
+| DELETE | `/api/admin/users/{id}` | Admin | Deletes a non-admin user |
+| GET | `/api/admin/projects` | Admin | Lists all projects |
+| DELETE | `/api/admin/projects/{id}` | Admin | Deletes a project |

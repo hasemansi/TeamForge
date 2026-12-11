@@ -23,6 +23,9 @@ export default function ProjectsPage({ user }) {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [myRequests, setMyRequests] = useState([])
+  const [incoming, setIncoming] = useState({})
+  const [joinMessages, setJoinMessages] = useState({})
 
   const loadProjects = async search => {
     setLoading(true)
@@ -30,6 +33,15 @@ export default function ProjectsPage({ user }) {
     try {
       const { data } = await api.get('/projects', { params: search.trim() ? { q: search.trim() } : {} })
       setProjects(data)
+      const [mine, managed] = await Promise.all([
+        api.get('/join-requests/mine'),
+        Promise.all(data.filter(project => user.role === 'ADMIN' || project.ownerId === user.id)
+          .map(project => api.get(`/projects/${project.id}/join-requests`)
+            .then(response => [project.id, response.data])
+            .catch(() => [project.id, []])))
+      ])
+      setMyRequests(mine.data)
+      setIncoming(Object.fromEntries(managed))
     } catch (err) {
       setError(projectRequestError(err, 'Could not load projects'))
     } finally {
@@ -99,6 +111,55 @@ export default function ProjectsPage({ user }) {
     }
   }
 
+  const requestToJoin = async project => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      await api.post(`/projects/${project.id}/join-requests`, {
+        message: joinMessages[project.id] || ''
+      })
+      setNotice(`Join request sent to "${project.title}".`)
+      setJoinMessages(current => ({ ...current, [project.id]: '' }))
+      await loadProjects(query)
+    } catch (err) {
+      setError(projectRequestError(err, 'Could not send join request'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const withdrawRequest = async project => {
+    setBusy(true)
+    setError('')
+    try {
+      await api.delete(`/projects/${project.id}/join-requests/mine`)
+      setNotice(`Join request withdrawn from "${project.title}".`)
+      await loadProjects(query)
+    } catch (err) {
+      setError(projectRequestError(err, 'Could not withdraw join request'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const decideRequest = async (project, request, decision) => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      await api.post(`/projects/${project.id}/join-requests/${request.id}/${decision}`)
+      setNotice(`Join request ${decision === 'accept' ? 'accepted' : 'rejected'}.`)
+      await loadProjects(query)
+    } catch (err) {
+      setError(projectRequestError(err, 'Could not update join request'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const myRequestFor = project => myRequests.find(request => request.projectId === project.id)
+
   return (
     <div className="mx-auto max-w-6xl">
         {canCreate && <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -157,6 +218,48 @@ export default function ProjectsPage({ user }) {
               {canManage(project) && <div className="mt-4 flex gap-4">
                 <button onClick={() => edit(project)} className="text-teal-800 underline">Edit</button>
                 <button onClick={() => remove(project)} className="text-red-700 underline">Delete</button>
+              </div>}
+              {!canManage(project) && (() => {
+                const request = myRequestFor(project)
+                if (request?.status === 'PENDING') return <div className="mt-4">
+                  <p className="text-sm font-medium text-amber-700">Join request pending</p>
+                  <button disabled={busy} onClick={() => withdrawRequest(project)}
+                    className="mt-2 text-sm text-slate-600 underline disabled:opacity-50">Withdraw request</button>
+                </div>
+                if (request?.status === 'ACCEPTED') return <p className="mt-4 text-sm font-medium text-green-700">You are a member</p>
+                if (project.ownerId === user.id) return null
+                return <div className="mt-4">
+                  <label className="block text-sm font-medium text-slate-700">Message to the owner
+                    <input className={field} maxLength={500} value={joinMessages[project.id] || ''}
+                      onChange={event => setJoinMessages(current => ({ ...current, [project.id]: event.target.value }))}
+                      placeholder="Why would you like to join?" />
+                  </label>
+                  <button disabled={busy} onClick={() => requestToJoin(project)}
+                    className="mt-3 rounded bg-teal-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                    Request to join
+                  </button>
+                </div>
+              })()}
+              {canManage(project) && incoming[project.id]?.length > 0 && <div className="mt-5 border-t pt-4">
+                <h3 className="font-semibold text-teal-950">Join requests</h3>
+                <div className="mt-3 space-y-3">
+                  {incoming[project.id].map(request => <div key={request.id} className="rounded-lg bg-slate-50 p-3">
+                    <p className="font-medium">{request.userName}</p>
+                    <p className="text-xs text-slate-500">{request.userEmail}</p>
+                    {request.message && <p className="mt-2 text-sm text-slate-700">{request.message}</p>}
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className={`text-xs font-semibold ${request.status === 'PENDING' ? 'text-amber-700' : request.status === 'ACCEPTED' ? 'text-green-700' : 'text-slate-500'}`}>
+                        {request.status}
+                      </span>
+                      {request.status === 'PENDING' && <div className="flex gap-3">
+                        <button disabled={busy} onClick={() => decideRequest(project, request, 'accept')}
+                          className="text-sm font-semibold text-green-700 disabled:opacity-50">Accept</button>
+                        <button disabled={busy} onClick={() => decideRequest(project, request, 'reject')}
+                          className="text-sm font-semibold text-red-700 disabled:opacity-50">Reject</button>
+                      </div>}
+                    </div>
+                  </div>)}
+                </div>
               </div>}
             </article>)}
           </section>}

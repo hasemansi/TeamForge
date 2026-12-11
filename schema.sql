@@ -19,6 +19,11 @@ CREATE TABLE join_requests (id BIGINT AUTO_INCREMENT PRIMARY KEY, project_id BIG
 CREATE TABLE tasks (id BIGINT AUTO_INCREMENT PRIMARY KEY, project_id BIGINT NOT NULL, assignee_id BIGINT, title VARCHAR(150) NOT NULL,
  description VARCHAR(1000), status VARCHAR(15) NOT NULL DEFAULT 'TODO',
  FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE, FOREIGN KEY(assignee_id) REFERENCES users(id) ON DELETE SET NULL);
+CREATE TABLE notifications (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL, project_id BIGINT,
+ type VARCHAR(20) NOT NULL, message VARCHAR(500) NOT NULL, is_read BOOLEAN NOT NULL DEFAULT FALSE,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE SET NULL);
 
 INSERT INTO users (id,name,email,password_hash,role,bio,availability) VALUES
  (1,'Admin','admin@teamforge.dev','$2b$10$02wzvhdqqgt0B03Xz8k09OMq5iyphrv7dHEfVdgM37AvUVyfiGeaO','ADMIN','Platform admin','Weekdays'),

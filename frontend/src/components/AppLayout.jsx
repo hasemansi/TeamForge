@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import api from '../api'
 
 const navigation = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/projects', label: 'Projects' },
+  { to: '/suggestions', label: 'Teammates' },
+  { to: '/tasks', label: 'Tasks' },
   { to: '/profile', label: 'My profile' }
 ]
 
@@ -11,14 +14,55 @@ const roles = { ADMIN: 'Admin', OWNER: 'Project Owner', MEMBER: 'Member' }
 const pageDetails = {
   '/': ['Dashboard', 'Your TeamForge workspace'],
   '/projects': ['Projects', 'Discover and manage projects'],
+  '/suggestions': ['Teammates', 'Discover people by shared skills'],
+  '/tasks': ['Tasks', 'Manage project work in a Kanban board'],
+  '/admin': ['Admin panel', 'Manage users and projects'],
   '/profile': ['My profile', 'Manage your skills and availability']
 }
 
 export default function AppLayout({ children, user, onSignOut }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [notifications, setNotifications] = useState([])
+  const [unreadCount, setUnreadCount] = useState(0)
   const { pathname } = useLocation()
   const [title, subtitle] = pageDetails[pathname] || pageDetails['/']
   const initials = user.name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()
+  const navigationItems = user.role === 'ADMIN'
+    ? [...navigation.slice(0, 4), { to: '/admin', label: 'Admin panel' }, ...navigation.slice(4)]
+    : navigation
+
+  const loadNotifications = async () => {
+    try {
+      const { data } = await api.get('/notifications')
+      setNotifications(data.notifications)
+      setUnreadCount(data.unreadCount)
+    } catch {
+      setNotifications([])
+      setUnreadCount(0)
+    }
+  }
+
+  useEffect(() => {
+    loadNotifications()
+    const interval = window.setInterval(loadNotifications, 30000)
+    return () => window.clearInterval(interval)
+  }, [])
+
+  const toggleNotifications = async () => {
+    const opening = !notificationsOpen
+    setNotificationsOpen(opening)
+    if (opening) {
+      await loadNotifications()
+      try {
+        await api.post('/notifications/read-all')
+        setNotifications(current => current.map(notification => ({ ...notification, read: true })))
+        setUnreadCount(0)
+      } catch {
+        // Keep the list visible even if the read-all request fails.
+      }
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 lg:flex">
@@ -40,7 +84,7 @@ export default function AppLayout({ children, user, onSignOut }) {
         <div className="px-4 pt-7">
           <p className="px-3 text-xs font-semibold uppercase tracking-widest text-teal-300">Workspace</p>
           <nav aria-label="Main navigation" className="mt-3 space-y-1">
-            {navigation.map(item => <NavLink
+            {navigationItems.map(item => <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
@@ -48,7 +92,11 @@ export default function AppLayout({ children, user, onSignOut }) {
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'text-teal-100 hover:bg-white/10 hover:text-white'}`}
             >
               <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-md bg-white/10 text-xs font-bold">
-                {item.label === 'Dashboard' ? 'D' : item.label === 'Projects' ? 'P' : 'U'}
+                {item.label === 'Dashboard' ? 'D'
+                  : item.label === 'Projects' ? 'P'
+                  : item.label === 'Teammates' ? 'S'
+                  : item.label === 'Tasks' ? 'K'
+                  : item.label === 'Admin panel' ? 'A' : 'U'}
               </span>
               {item.label}
             </NavLink>)}
@@ -86,6 +134,50 @@ export default function AppLayout({ children, user, onSignOut }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
+                aria-expanded={notificationsOpen}
+                onClick={toggleNotifications}
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+                  className="h-5 w-5">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                  <path d="M10 21h4" />
+                </svg>
+                {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex min-w-5 h-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>}
+              </button>
+              {notificationsOpen && <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                <div className="flex items-center justify-between border-b px-4 py-3">
+                  <h2 className="font-semibold text-slate-900">Notifications</h2>
+                  {notifications.length > 0 && <button type="button" onClick={async () => {
+                    try {
+                      await api.post('/notifications/read-all')
+                      setNotifications(current => current.map(notification => ({ ...notification, read: true })))
+                      setUnreadCount(0)
+                    } catch {
+                      // Keep existing notifications visible.
+                    }
+                  }} className="text-xs font-semibold text-teal-800 hover:text-teal-600">Mark all read</button>}
+                </div>
+                <div className="max-h-96 overflow-y-auto">
+                  {notifications.length === 0
+                    ? <p className="px-4 py-6 text-center text-sm text-slate-500">No notifications yet.</p>
+                    : notifications.map(notification => <div key={notification.id}
+                        className={`border-b border-slate-100 px-4 py-3 last:border-b-0 ${notification.read ? 'bg-white' : 'bg-teal-50'}`}>
+                        <p className="text-sm leading-5 text-slate-800">{notification.message}</p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {new Date(notification.createdAt).toLocaleString()}
+                        </p>
+                      </div>)}
+                </div>
+              </div>}
+            </div>
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-slate-900">{user.name}</p>
               <p className="text-xs text-slate-500">{roles[user.role]}</p>

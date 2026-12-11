@@ -40,6 +40,7 @@ public class User {
     public Set<Skill> getSkills() { return skills; }
     public boolean isEnabled() { return enabled; }
     public int getTokenVersion() { return tokenVersion; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public void revokeTokens() { tokenVersion++; }
     public void updateProfile(String name, String bio, String availability, Set<Skill> skills) {
         this.name = name;

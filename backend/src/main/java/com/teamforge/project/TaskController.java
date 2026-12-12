@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -21,9 +22,10 @@ public class TaskController {
     record TaskInput(@NotBlank @Size(max = 150) String title,
                      @Size(max = 1000) String description,
                      @NotNull @Size(max = 15) String status,
-                     Long assigneeId) {}
+                     Long assigneeId,
+                     LocalDate dueDate) {}
     record TaskView(Long id, String title, String description, String status,
-                    Long assigneeId, String assigneeName) {}
+                    Long assigneeId, String assigneeName, LocalDate dueDate) {}
 
     private final TaskRepository tasks;
     private final ProjectRepository projects;
@@ -53,7 +55,7 @@ public class TaskController {
         String status = validateStatus(input.status());
         User assignee = resolveAssignee(project, input.assigneeId());
         Task task = tasks.save(new Task(project, assignee, input.title().trim(),
-            cleanDescription(input.description()), status));
+            cleanDescription(input.description()), status, input.dueDate()));
         return view(task);
     }
 
@@ -73,6 +75,7 @@ public class TaskController {
         task.setDescription(cleanDescription(input.description()));
         task.setStatus(validateStatus(input.status()));
         task.setAssignee(resolveAssignee(project, input.assigneeId()));
+        task.setDueDate(input.dueDate());
         return view(tasks.save(task));
     }
 
@@ -94,7 +97,8 @@ public class TaskController {
     private TaskView view(Task task) {
         User assignee = task.getAssignee();
         return new TaskView(task.getId(), task.getTitle(), task.getDescription(), task.getStatus(),
-            assignee == null ? null : assignee.getId(), assignee == null ? null : assignee.getName());
+            assignee == null ? null : assignee.getId(), assignee == null ? null : assignee.getName(),
+            task.getDueDate());
     }
 
     private User resolveAssignee(Project project, Long assigneeId) {

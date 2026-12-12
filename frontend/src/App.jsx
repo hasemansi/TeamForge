@@ -7,6 +7,7 @@ import ProfilePage from './pages/ProfilePage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
 import SuggestionsPage from './pages/SuggestionsPage.jsx'
 import TasksPage from './pages/TasksPage.jsx'
+import CollaborationPage from './pages/CollaborationPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import AppLayout from './components/AppLayout.jsx'
@@ -43,6 +44,7 @@ export default function App() {
       <Route path="/projects" element={workspace(<ProjectsPage user={user} />)} />
       <Route path="/suggestions" element={workspace(<SuggestionsPage />)} />
       <Route path="/tasks" element={workspace(<TasksPage />)} />
+      <Route path="/collaboration" element={workspace(<CollaborationPage user={user} />)} />
       {user?.role === 'ADMIN' && <Route path="/admin" element={workspace(<AdminPage />)} />}
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

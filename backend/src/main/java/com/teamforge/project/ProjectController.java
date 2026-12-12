@@ -31,6 +31,8 @@ public class ProjectController {
         }
     }
 
+    record TeamMemberView(Long id, String name, String email, boolean owner) {}
+
     private final ProjectRepository projects;
     private final UserRepository users;
     private final SkillRepository skills;
@@ -52,6 +54,21 @@ public class ProjectController {
     @Transactional(readOnly = true)
     ProjectView get(@PathVariable Long id) {
         return ProjectView.of(findProject(id));
+    }
+
+    @GetMapping("/{id}/members")
+    @Transactional(readOnly = true)
+    List<TeamMemberView> members(@PathVariable Long id) {
+        Project project = findProject(id);
+        List<TeamMemberView> members = new ArrayList<>();
+        members.add(new TeamMemberView(project.getOwner().getId(), project.getOwner().getName(),
+            project.getOwner().getEmail(), true));
+        project.getMembers().stream()
+            .filter(member -> !member.getId().equals(project.getOwner().getId()))
+            .sorted(Comparator.comparing(User::getName, String.CASE_INSENSITIVE_ORDER))
+            .forEach(member -> members.add(new TeamMemberView(member.getId(), member.getName(),
+                member.getEmail(), false)));
+        return members;
     }
 
     @PostMapping

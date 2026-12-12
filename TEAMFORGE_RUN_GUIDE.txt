@@ -1,0 +1,393 @@
+TEAMFORGE - COMPLETE RUN AND TEST GUIDE
+========================================
+
+1. PROJECT OVERVIEW
+-------------------
+
+TeamForge is a React + Spring Boot project collaboration system.
+
+Frontend:
+- React
+- Vite
+- React Router
+- Axios
+- Tailwind CSS
+
+Backend:
+- Java 17
+- Spring Boot 3
+- Spring Security
+- Spring Data JPA
+- JWT authentication
+- MySQL
+
+Main project folders:
+- C:\Projects\teamforge\frontend
+- C:\Projects\teamforge\backend
+- C:\Projects\teamforge\screenshots
+
+
+2. PREREQUISITES
+----------------
+
+Install or verify:
+
+java -version
+mvn -version
+mysql --version
+node --version
+npm --version
+
+Required:
+- JDK 17 or newer
+- Maven
+- MySQL 8
+- Node.js 18 or newer
+- npm
+
+
+3. DATABASE SETUP
+-----------------
+
+Open PowerShell and change to the project folder:
+
+cd C:\Projects\teamforge
+
+Create or reset the TeamForge database:
+
+cmd /c "mysql -u root -p < schema.sql"
+
+Enter the MySQL root password when prompted.
+
+WARNING:
+schema.sql drops and recreates the teamforge database. It will remove existing
+TeamForge data.
+
+The database setup creates:
+- users
+- skills
+- projects
+- project members
+- join requests
+- tasks
+- notifications
+- project messages
+- milestones
+
+
+4. START THE BACKEND
+--------------------
+
+Open a PowerShell terminal and run:
+
+cd C:\Projects\teamforge\backend
+
+$env:DB_USER = "root"
+$env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+
+mvn spring-boot:run
+
+Keep this terminal open.
+
+The backend runs at:
+
+http://localhost:8080
+
+Wait until the log shows:
+- Tomcat started on port 8080
+- Started TeamForgeApplication
+
+
+5. START THE FRONTEND
+---------------------
+
+Open a second PowerShell terminal and run:
+
+cd C:\Projects\teamforge\frontend
+npm install
+npm run dev
+
+Keep this terminal open.
+
+Open the application at:
+
+http://localhost:5173
+
+
+6. DEMO ACCOUNTS
+----------------
+
+Password for all demo accounts:
+
+Password@123
+
+Admin:
+admin@teamforge.dev
+
+Project Owner:
+owner@teamforge.dev
+
+Member:
+member@teamforge.dev
+
+
+7. LOGIN AND BASIC USE STEPS
+----------------------------
+
+1. Open http://localhost:5173.
+2. Click "Log in".
+3. Enter owner@teamforge.dev.
+4. Enter Password@123.
+5. Click "Log in".
+6. Confirm that the dashboard shows Priya Shah.
+
+Dashboard steps:
+1. Click "Projects" to browse and search projects.
+2. Click "Teammates" to find skill-based suggestions.
+3. Click "Tasks" to open the Kanban board.
+4. Click "Team chat" to open chat and milestones.
+5. Click "My profile" to update profile details.
+6. Click "Log out" to end the current session.
+
+
+8. TASK MANAGEMENT STEPS
+------------------------
+
+1. Open the "Tasks" page.
+2. Select a project from the Project dropdown.
+3. Enter a task title.
+4. Enter an optional task description.
+5. Select To Do, In Progress, or Done.
+6. Select a project team member from Assignee.
+7. Select a due date.
+8. Click "Add task".
+9. Drag a task card to another column to change its status.
+10. Use "Move to..." if drag-and-drop is not convenient.
+11. Use Edit or Delete to manage the task.
+
+
+9. PROJECT CHAT STEPS
+---------------------
+
+1. Open "Team chat".
+2. Select a project.
+3. Check the Team members section.
+4. Enter a message in "Write a message".
+5. Click "Send".
+6. Confirm the message appears in the chat.
+
+Chat updates are loaded automatically every five seconds.
+
+
+10. MILESTONE STEPS
+-------------------
+
+1. Open "Team chat".
+2. Select a project.
+3. Enter a milestone title.
+4. Enter an optional description.
+5. Select a due date.
+6. Choose Open or Done.
+7. Click "Add milestone".
+8. Use Edit to modify the milestone.
+9. Use Delete to remove the milestone.
+
+
+11. ADMIN STEPS
+---------------
+
+1. Log in using admin@teamforge.dev.
+2. Open "Admin panel".
+3. Review user and project totals.
+4. Enable or disable a user.
+5. Delete a non-admin user if needed.
+6. Delete a project if needed.
+
+
+12. TESTING FROM POWERSHELL
+---------------------------
+
+Test the frontend:
+
+Invoke-WebRequest -Uri "http://127.0.0.1:5173" -UseBasicParsing
+
+Test that authentication is active:
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/auth/me"
+
+This is expected to return HTTP 401 without a token.
+
+Test login:
+
+$body = @{
+    email = "owner@teamforge.dev"
+    password = "Password@123"
+} | ConvertTo-Json
+
+$login = Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8080/api/auth/login" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+
+$login.user
+
+
+13. TEST COLLABORATION APIs
+---------------------------
+
+Use the login token:
+
+$headers = @{ Authorization = "Bearer $($login.token)" }
+
+Get projects:
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/projects" -Headers $headers
+
+Get project 1 team members:
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/projects/1/members" -Headers $headers
+
+Get project 1 tasks:
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/projects/1/tasks" -Headers $headers
+
+Get project 1 chat messages:
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/projects/1/messages" -Headers $headers
+
+Get project 1 milestones:
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/projects/1/milestones" -Headers $headers
+
+Create a task:
+
+$taskBody = @{
+    title = "Test task"
+    description = "Created from PowerShell"
+    status = "TODO"
+    assigneeId = 2
+    dueDate = "2026-12-31"
+} | ConvertTo-Json
+
+$task = Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8080/api/projects/1/tasks" `
+    -Method Post `
+    -Headers $headers `
+    -ContentType "application/json" `
+    -Body $taskBody
+
+$task
+
+Delete the test task:
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8080/api/projects/1/tasks/$($task.id)" `
+    -Method Delete `
+    -Headers $headers
+
+
+14. SCREENSHOTS
+---------------
+
+All screenshots are stored in:
+
+C:\Projects\teamforge\screenshots
+
+05-login.png
+Screenshot of the login screen.
+File: C:\Projects\teamforge\screenshots\05-login.png
+
+04-dashboard.png
+Screenshot of the authenticated dashboard.
+File: C:\Projects\teamforge\screenshots\04-dashboard.png
+
+03-projects.png
+Screenshot of the projects page.
+File: C:\Projects\teamforge\screenshots\03-projects.png
+
+01-tasks-kanban.png
+Screenshot of the Kanban task board.
+File: C:\Projects\teamforge\screenshots\01-tasks-kanban.png
+
+02-team-collaboration.png
+Screenshot of project chat and milestones.
+File: C:\Projects\teamforge\screenshots\02-team-collaboration.png
+
+
+15. BUILD AND VERIFY
+--------------------
+
+Verify the frontend build:
+
+cd C:\Projects\teamforge\frontend
+npm run build
+
+Verify the backend build:
+
+cd C:\Projects\teamforge\backend
+mvn test
+
+
+16. STOP THE SERVERS
+--------------------
+
+Press Ctrl+C in the backend terminal to stop Spring Boot.
+
+Press Ctrl+C in the frontend terminal to stop Vite.
+
+If port 8080 is occupied, find the process:
+
+Get-NetTCPConnection -State Listen -LocalPort 8080 |
+    Select-Object -ExpandProperty OwningProcess -Unique
+
+Stop only the identified process:
+
+Stop-Process -Id <PROCESS_ID> -Force
+
+
+17. COMMON PROBLEMS
+-------------------
+
+Port 8080 is already in use:
+- Stop the previous Java or TeamForge process.
+- Restart the backend.
+
+Port 5173 is already in use:
+- Stop the previous Vite process.
+- Restart npm run dev.
+
+MySQL connection failed:
+- Confirm MySQL is running.
+- Confirm DB_USER and DB_PASSWORD are correct.
+- Confirm the teamforge database exists.
+
+JWT secret error:
+- Set JWT_SECRET again in the backend terminal.
+- Restart the backend.
+- Log in again to obtain a new token.
+
+MySQL password or jwt secret variables disappear:
+- Environment variables are terminal-session variables.
+- Set them again whenever a new PowerShell terminal is opened.
+
+
+18. EXPECTED TEST RESULTS
+-------------------------
+
+Frontend: HTTP 200
+Backend protected endpoint: HTTP 401 without a JWT
+Owner login: Successful
+Projects API: Successful
+Team members API: Successful
+Tasks API: Successful
+Project chat API: Successful
+Milestone API: Successful
+Frontend production build: Successful
+Backend Maven build/test: Successful

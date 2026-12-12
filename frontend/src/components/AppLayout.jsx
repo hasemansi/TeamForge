@@ -7,6 +7,7 @@ const navigation = [
   { to: '/projects', label: 'Projects' },
   { to: '/suggestions', label: 'Teammates' },
   { to: '/tasks', label: 'Tasks' },
+  { to: '/collaboration', label: 'Team chat' },
   { to: '/profile', label: 'My profile' }
 ]
 
@@ -16,6 +17,7 @@ const pageDetails = {
   '/projects': ['Projects', 'Discover and manage projects'],
   '/suggestions': ['Teammates', 'Discover people by shared skills'],
   '/tasks': ['Tasks', 'Manage project work in a Kanban board'],
+  '/collaboration': ['Team collaboration', 'Chat and milestones for project teams'],
   '/admin': ['Admin panel', 'Manage users and projects'],
   '/profile': ['My profile', 'Manage your skills and availability']
 }
@@ -96,6 +98,7 @@ export default function AppLayout({ children, user, onSignOut }) {
                   : item.label === 'Projects' ? 'P'
                   : item.label === 'Teammates' ? 'S'
                   : item.label === 'Tasks' ? 'K'
+                  : item.label === 'Team chat' ? 'C'
                   : item.label === 'Admin panel' ? 'A' : 'U'}
               </span>
               {item.label}

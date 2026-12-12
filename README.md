@@ -15,6 +15,10 @@ TeamForge helps people discover projects, share their skills, and find teammates
 - Project Kanban boards with To Do, In Progress, and Done tasks.
 - Admin dashboard for managing users and projects.
 - Navbar notification count and read notifications for join-request decisions.
+- Assign project team members to tasks and set task due dates.
+- Move tasks between Kanban columns with drag-and-drop or move buttons.
+- Team chat with automatic five-second refresh.
+- Create, edit, complete, and delete project milestones.
 
 ## Requirements
 
@@ -124,6 +128,13 @@ All endpoints except registration and login require `Authorization: Bearer <toke
 | POST | `/api/projects/{id}/tasks` | Project team member, owner or Admin | `title`, `description`, `status`, optional `assigneeId` |
 | PUT | `/api/projects/{id}/tasks/{taskId}` | Project team member, owner or Admin | Updates title, description, status and assignee |
 | DELETE | `/api/projects/{id}/tasks/{taskId}` | Project team member, owner or Admin | Deletes a task |
+| GET | `/api/projects/{id}/members` | Signed-in user | Lists project owner and accepted team members |
+| GET | `/api/projects/{id}/messages` | Project team member, owner or Admin | Lists project chat messages |
+| POST | `/api/projects/{id}/messages` | Project team member, owner or Admin | `content` |
+| GET | `/api/projects/{id}/milestones` | Project team member, owner or Admin | Lists project milestones |
+| POST | `/api/projects/{id}/milestones` | Project team member, owner or Admin | `title`, `description`, `dueDate`, `status` |
+| PUT | `/api/projects/{id}/milestones/{milestoneId}` | Project team member, owner or Admin | Updates milestone details and status |
+| DELETE | `/api/projects/{id}/milestones/{milestoneId}` | Project team member, owner or Admin | Deletes a milestone |
 | GET | `/api/admin/dashboard` | Admin | Returns user/project totals |
 | GET | `/api/admin/users` | Admin | Lists all users |
 | PUT | `/api/admin/users/{id}/enabled` | Admin | `enabled` boolean |

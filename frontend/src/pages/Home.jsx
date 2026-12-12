@@ -48,6 +48,12 @@ export default function Home({ user }) {
             <p className="mt-2 text-sm leading-6 text-slate-600">Organize project work across To Do, In Progress, and Done.</p>
             <span className="mt-4 inline-block text-sm font-semibold text-teal-800 group-hover:underline">Open board →</span>
           </Link>
+          <Link to="/collaboration" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-lg font-bold text-rose-800">C</span>
+            <h3 className="mt-4 text-lg font-semibold text-slate-900">Team collaboration</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Chat with teammates and plan milestones and deadlines together.</p>
+            <span className="mt-4 inline-block text-sm font-semibold text-teal-800 group-hover:underline">Open collaboration →</span>
+          </Link>
         </div>
       </section>
     </div>

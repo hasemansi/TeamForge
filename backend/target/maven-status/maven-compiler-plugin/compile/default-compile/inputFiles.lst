@@ -8,8 +8,14 @@ C:\Projects\teamforge\backend\src\main\java\com\teamforge\profile\ProfileControl
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\JoinRequest.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\JoinRequestController.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\JoinRequestRepository.java
+C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\Milestone.java
+C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\MilestoneController.java
+C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\MilestoneRepository.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\Project.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\ProjectController.java
+C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\ProjectMessage.java
+C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\ProjectMessageController.java
+C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\ProjectMessageRepository.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\ProjectRepository.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\Task.java
 C:\Projects\teamforge\backend\src\main\java\com\teamforge\project\TaskController.java
